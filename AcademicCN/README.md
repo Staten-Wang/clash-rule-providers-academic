@@ -24,11 +24,11 @@ AcademicCN 规则由 Staten-Wang 手动编辑生成。
 
 **MAIN分支 (不定时更新)**
 
-<https://raw.githubusercontent.com/Staten-Wang/clash-rules-academic/main/AcademicCN/AcademicCN.yaml>
+<https://raw.githubusercontent.com/Staten-Wang/clash-rule-providers-academic/main/AcademicCN/AcademicCN.yaml>
 
 **MAIN分支 CDN (不定时更新)**
 
-<https://cdn.jsdelivr.net/gh/Staten-Wang/clash-rules-academic@main/AcademicCN/AcademicCN.yaml>
+<https://cdn.jsdelivr.net/gh/Staten-Wang/clash-rule-providers-academic@main/AcademicCN/AcademicCN.yaml>
 
 ## 子规则/排除规则
 

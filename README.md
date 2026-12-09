@@ -1,4 +1,4 @@
-# clash-rules-academic
+# clash-rule-providers-academic
 
 用于在 Clash / Mihomo 等分流工具中对学术网站与服务进行分类的规则集集合，按实际使用场景划分为 **3 类**：一直直连（`AcademicCN`）、按校内外切换（`AcademicDatabase`）和一直代理（`AcademicProxy`）。
 
@@ -30,21 +30,21 @@ rule-providers:
   AcademicCN:
     type: http
     behavior: classical
-    url: https://cdn.jsdelivr.net/gh/Staten-Wang/clash-rules-academic@main/AcademicCN/AcademicCN.yaml
+    url: https://cdn.jsdelivr.net/gh/Staten-Wang/clash-rule-providers-academic@main/AcademicCN/AcademicCN.yaml
     path: ./ruleset/AcademicCN.yaml
     interval: 86400
 
   AcademicDatabase:
     type: http
     behavior: classical
-    url: https://cdn.jsdelivr.net/gh/Staten-Wang/clash-rules-academic@main/AcademicDatabase/AcademicDatabase.yaml
+    url: https://cdn.jsdelivr.net/gh/Staten-Wang/clash-rule-providers-academic@main/AcademicDatabase/AcademicDatabase.yaml
     path: ./ruleset/AcademicDatabase.yaml
     interval: 86400
 
   AcademicProxy:
     type: http
     behavior: classical
-    url: https://cdn.jsdelivr.net/gh/Staten-Wang/clash-rules-academic@main/AcademicProxy/AcademicProxy.yaml
+    url: https://cdn.jsdelivr.net/gh/Staten-Wang/clash-rule-providers-academic@main/AcademicProxy/AcademicProxy.yaml
     path: ./ruleset/AcademicProxy.yaml
     interval: 86400
 
