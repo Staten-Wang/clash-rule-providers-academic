@@ -1,47 +1,64 @@
 # clash-rules-academic
 
-用于在 Clash / 其他分流工具中对学术网站与服务进行分类的规则集集合，便于根据站点属性选择 DIRECT（直连）或 proxy（代理）策略，从而提高访问稳定性与速度。
+用于在 Clash / Mihomo 等分流工具中对学术网站与服务进行分类的规则集集合，按实际使用场景划分为 **3 类**：一直直连（`AcademicCN`）、按校内外切换（`AcademicDatabase`）和一直代理（`AcademicProxy`）。
 
 ## 规则集说明
 
-- AcademicCN  
-  收录在国内可以直接访问的学术站点与服务（例如一些国内期刊、镜像站点、学校内网服务等）。推荐使用 `DIRECT`，因为走代理可能导致延迟增加或连接不稳定。
+- **AcademicCN**（[AcademicCN.yaml](./AcademicCN/AcademicCN.yaml)）— **推荐固定 `DIRECT`**
+  收录国内学术站点、国内镜像及国内数据库（如知网、万方、维普、arXivDaily、HF Mirror、CCF、NSFC 等）。在校内网/校园 VPN 下直连即可正常通过机构 IP 认证，离校时也避免被误送到海外代理。
 
-- AcademicProxy  
-  收录需要通过代理才能可靠访问的学术站点与服务（如部分国外学术网站或受限资源）。推荐使用 `proxy`（替换为你的代理策略名），以确保访问速度和稳定性。
+- **AcademicDatabase**（[AcademicDatabase.yaml](./AcademicDatabase/AcademicDatabase.yaml)）— **按校内外切换**
+  收录需要机构 IP 订阅认证的海外付费学术数据库及其配套 PDF/CDN 域名（如 IEEE、ACM、Elsevier/ScienceDirect、Springer/Nature、Web of Science、Wiley 等）。
+  - 在校园网或校内 VPN 环境下，设置为 `DIRECT` 以保证机构 IP 认证与 PDF 下载正常生效。
+  - 离校未使用校内 VPN 时，可按需切换为 `Proxy` 以提升访问速度。
 
-- AcademicDatabase  
-  收录付费或机构订阅类学术数据库（例如学校/图书馆购买的数据库）。  
-  - 如果你的机构已订阅并在同一网络环境（如 VPN / 校内网）下，建议设置为 `DIRECT`，以确保机构认证与访问策略正常生效。  
-  - 如果未通过机构订阅访问或机构网络有访问限制，使用 `proxy` 可能更快。具体取舍请根据个人/机构实际情况决定。
-
-- AcademicGlobal  
-  收录在国内外均可访问的学术站点（对访问方式影响不大）。可以统一按个人偏好或策略设置为 `DIRECT` 或 `proxy`。
+- **AcademicProxy**（[AcademicProxy.yaml](./AcademicProxy/AcademicProxy.yaml)）— **推荐固定 `Proxy`**
+  收录无需机构 IP 认证的海外开源学术站点、顶会论文集、预印本与科研工具（如 arXiv、CVF、NeurIPS、ICLR、ICML、PMLR、ACL Anthology、ECCV、AAAI、OpenReview、Hugging Face、Overleaf、Zotero、Semantic Scholar、DBLP、ORCID、DOI 等），统一走代理保证高速稳定访问。
 
 ## 使用建议
 
-- 将不同规则集映射到不同的策略（例如：`DIRECT`、`Proxy`、或你的自定义代理组），根据网络和权限需求灵活调整。
-- 优先考虑机构订阅与认证需求：对需机构认证的资源优先直连，避免走代理导致无法通过认证或资源被误判。
-- 若遇到某个站点访问速度慢或不稳定，可临时切换该站点到另一策略并观察效果，必要时将其加入本地自定义规则。
+- `AcademicCN` 固定走 `DIRECT`，`AcademicProxy` 固定走 `Proxy`，日常仅需按是否在校园网环境切换 `AcademicDatabase` 的策略。
+- 对需要机构 IP 认证的 `AcademicDatabase`，主站与配套 PDF/CDN 域名（如 `sciencedirectassets.com`、`els-cdn.com`）已放在同一规则集中，避免出口不一致导致认证失效或下载 403。
+- 若遇到某个站点访问异常，可在本地自定义规则中临时覆盖。
 
-## 示例（Clash 配置片段）
+## 示例（Clash / Mihomo 配置片段）
 
-下面是一个示例，演示如何在 Clash 的 rule 中引用这些规则集（请根据实际规则名与策略名修改）：
+下面是一个示例，演示如何引入并在 `rules` 中引用这 3 个规则集（请根据实际策略名修改）：
 
 ```yaml
+rule-providers:
+  AcademicCN:
+    type: http
+    behavior: classical
+    url: https://cdn.jsdelivr.net/gh/Staten-Wang/clash-rules-academic@main/AcademicCN/AcademicCN.yaml
+    path: ./ruleset/AcademicCN.yaml
+    interval: 86400
+
+  AcademicDatabase:
+    type: http
+    behavior: classical
+    url: https://cdn.jsdelivr.net/gh/Staten-Wang/clash-rules-academic@main/AcademicDatabase/AcademicDatabase.yaml
+    path: ./ruleset/AcademicDatabase.yaml
+    interval: 86400
+
+  AcademicProxy:
+    type: http
+    behavior: classical
+    url: https://cdn.jsdelivr.net/gh/Staten-Wang/clash-rules-academic@main/AcademicProxy/AcademicProxy.yaml
+    path: ./ruleset/AcademicProxy.yaml
+    interval: 86400
+
 rules:
-  # AcademicCN 中的域名走直连
+  # AcademicCN：国内学术站与国内数据库，始终直连
   - RULE-SET,AcademicCN,DIRECT
 
-  # AcademicProxy 中的域名走代理
-  - RULE-SET,AcademicProxy,Proxy
-
-  # AcademicDatabase 根据是否在校园网/机构网络切换
+  # AcademicDatabase：海外订阅数据库，校内网/VPN 用 DIRECT，离校可切 Proxy
   - RULE-SET,AcademicDatabase,DIRECT
 
-  # AcademicGlobal 统一设置为直连（或改为 Proxy）
-  - RULE-SET,AcademicGlobal,DIRECT
+  # AcademicProxy：海外开源学术站与科研工具，始终走代理
+  - RULE-SET,AcademicProxy,Proxy
 
   # 其他默认规则
   - GEOIP,cn,DIRECT
   - MATCH,Proxy
+```
